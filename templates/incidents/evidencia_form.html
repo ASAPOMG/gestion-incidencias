@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Agregar evidencia | {{ incidencia.folio }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-12 col-lg-7"><div class="card shadow-sm"><div class="card-body p-4">
+  <p class="text-primary fw-semibold mb-1">{{ incidencia.folio }}</p>
+  <h1 class="h2 mb-3">Agregar evidencia fotográfica</h1>
+  <p class="text-muted">La fotografía se normalizará y almacenará de forma privada. Esta acción no cambia el estado de la incidencia.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Agregar fotografía</button><a class="btn btn-outline-secondary" href="{% url 'incidents:detail' incidencia.folio %}">Cancelar</a></div></form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard administrativo | Gestión de Incidencias{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+  <div>
+    <p class="text-primary fw-semibold mb-1">Seguimiento operativo</p>
+    <h1 class="h2 mb-1">Dashboard de incidencias</h1>
+    <p class="text-body-secondary mb-0">{{ period_label }} · Actualizado {{ generated_at|date:"d/m/Y H:i" }}</p>
+  </div>
+  <div class="d-flex flex-column flex-sm-row gap-2 align-self-start">
+    {% if dashboard %}
+    <a class="btn btn-outline-primary" href="{% url 'incidents:dashboard-pdf' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">Descargar informe PDF</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'incidents:list' %}">Consultar incidencias</a>
+  </div>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-4" novalidate aria-labelledby="period-title">
+  <h2 class="h5" id="period-title">Periodo por fecha de reporte</h2>
+  <p class="small text-body-secondary">Deja ambas fechas en blanco para consultar todo el historial. Se incluyen ambos días en horario de Ciudad de México.</p>
+  <div class="row g-3 align-items-end">
+    {% for field in period_form.visible_fields %}
+    <div class="col-12 col-sm-6 col-lg-4">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="col-12 col-lg-4 d-flex flex-column flex-sm-row gap-2">
+      <button class="btn btn-primary" type="submit">Aplicar periodo</button>
+      <a class="btn btn-outline-secondary" href="{% url 'incidents:dashboard' %}">Todo el historial</a>
+    </div>
+  </div>
+  {% for error in period_form.non_field_errors %}<div class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>{% endfor %}
+</form>
+
+{% if dashboard %}
+<div class="alert alert-info" role="note">
+  Las fechas filtran por <strong>día de reporte</strong>. Los indicadores muestran el estado actual de esas incidencias.
+</div>
+
+<section aria-labelledby="summary-title" class="mb-4">
+  <h2 class="h4" id="summary-title">Resumen del periodo</h2>
+  <div class="row g-3 dashboard-cards">
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Total</div><div class="display-6 fw-semibold">{{ dashboard.counts.total }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Activas</div><div class="display-6 fw-semibold text-primary">{{ dashboard.counts.active }}</div><div class="small text-body-secondary">Pendientes de cierre</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Sin asignar</div><div class="display-6 fw-semibold">{{ dashboard.counts.unassigned }}</div><div class="small text-body-secondary">Sin responsable</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Asignadas</div><div class="display-6 fw-semibold">{{ dashboard.counts.assigned }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">En atención</div><div class="display-6 fw-semibold">{{ dashboard.counts.in_attention }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Resueltas</div><div class="display-6 fw-semibold">{{ dashboard.counts.resolved }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Cerradas</div><div class="display-6 fw-semibold">{{ dashboard.counts.closed }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body"><div class="text-body-secondary">Canceladas</div><div class="display-6 fw-semibold">{{ dashboard.counts.cancelled }}</div></div></div></div>
+  </div>
+</section>
+
+<section aria-labelledby="times-title" class="mb-4">
+  <h2 class="h4" id="times-title">Tiempos básicos</h2>
+  <p class="text-body-secondary">Promedios agregados en horas. Cada tarjeta indica cuántos casos tienen registrados los tiempos necesarios.</p>
+  <div class="row g-3">
+    {% for metric in dashboard.temporal_metrics %}
+    <div class="col-12 col-md-6">
+      <article class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h3 class="h6">{{ metric.label }}</h3>
+          {% if metric.average_hours is not None %}
+          <p class="h3 mb-1">{{ metric.average_hours }} <span class="fs-6 fw-normal">horas promedio</span></p>
+          {% else %}
+          <p class="h4 mb-1">Sin datos</p>
+          {% endif %}
+          <p class="small mb-2">Población incluida: <strong>n={{ metric.population }}</strong></p>
+          <p class="small mb-1">{{ metric.interpretation }}</p>
+          <p class="small text-body-secondary mb-0"><strong>Limitación:</strong> {{ metric.limitation }}</p>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="small text-body-secondary mt-2 mb-0">Estos indicadores describen la gestión agregada de incidencias; no son mediciones individuales de desempeño.</p>
+</section>
+
+<section aria-labelledby="distributions-title">
+  <h2 class="h4" id="distributions-title">Distribuciones actuales</h2>
+  <p class="text-body-secondary">Las tablas son la representación autoritativa. Las gráficas son una ayuda visual y no sustituyen sus cifras.</p>
+  <div class="row g-4">
+    <div class="col-12 col-xl-6">
+      <article class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h3 class="h5" id="states-title">Por estado</h3>
+          <div class="chart-container"><canvas id="states-chart" role="img" aria-describedby="states-table-caption"></canvas></div>
+          <div class="table-responsive mt-3">
+            <table class="table table-sm mb-0">
+              <caption id="states-table-caption">Cantidad de incidencias por estado actual.</caption>
+              <thead><tr><th scope="col">Estado</th><th scope="col" class="text-end">Cantidad</th></tr></thead>
+              <tbody>{% for item in dashboard.states %}<tr><th scope="row">{{ item.label }}</th><td class="text-end">{{ item.total }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-xl-6">
+      <article class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h3 class="h5">Por categoría</h3>
+          <div class="chart-container"><canvas id="categories-chart" role="img" aria-describedby="categories-table-caption"></canvas></div>
+          <div class="table-responsive mt-3">
+            <table class="table table-sm mb-0">
+              <caption id="categories-table-caption">Cantidad de incidencias por categoría actual.</caption>
+              <thead><tr><th scope="col">Categoría</th><th scope="col">Disponibilidad</th><th scope="col" class="text-end">Cantidad</th></tr></thead>
+              <tbody>
+                {% for item in dashboard.categories %}<tr><th scope="row">{{ item.categoria__nombre }}</th><td>{% if item.categoria__activa %}Activa{% else %}Inactiva{% endif %}</td><td class="text-end">{{ item.total }}</td></tr>
+                {% empty %}<tr><td colspan="3" class="text-center text-body-secondary">Sin datos en el periodo.</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="col-12">
+      <article class="card shadow-sm">
+        <div class="card-body">
+          <h3 class="h5">Por ubicación exacta</h3>
+          <p class="small text-body-secondary">Se muestra la ruta jerárquica completa de cada ubicación.</p>
+          <div class="chart-container chart-container-wide"><canvas id="locations-chart" role="img" aria-describedby="locations-table-caption"></canvas></div>
+          <div class="table-responsive mt-3">
+            <table class="table table-sm mb-0">
+              <caption id="locations-table-caption">Cantidad de incidencias por ubicación exacta actual.</caption>
+              <thead><tr><th scope="col">Ruta de ubicación</th><th scope="col" class="text-end">Cantidad</th></tr></thead>
+              <tbody>
+                {% for item in dashboard.locations %}<tr><th scope="row">{{ item.label }}</th><td class="text-end">{{ item.total }}</td></tr>
+                {% empty %}<tr><td colspan="2" class="text-center text-body-secondary">Sin datos en el periodo.</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+{{ dashboard.chart_data|json_script:"dashboard-chart-data" }}
+{% else %}
+<div class="alert alert-warning" role="alert">Corrija el periodo para consultar los indicadores.</div>
+{% endif %}
+{% endblock %}
+{% block extra_scripts %}
+{% if dashboard %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endif %}
+{% endblock %}

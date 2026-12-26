@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Registrar incidencia | Gestión de Incidencias{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-12 col-xl-9"><div class="card shadow-sm"><div class="card-body p-4">
+  <p class="text-primary fw-semibold mb-1">Registro</p><h1 class="h2 mb-3">Registrar incidencia</h1>
+  <p class="text-muted">La incidencia iniciará como Reportada. Puede agregar la fotografía ahora o posteriormente.</p>
+  {% if not has_active_locations %}<div class="alert alert-warning">No hay ubicaciones activas. Solicite a Dirección Administrativa que configure el catálogo.{% if perms.catalogs.manage_ubicacion %} <a href="{% url 'catalogs:ubicacion-create' %}">Crear ubicación</a>.{% endif %}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<div class="d-flex gap-2"><button class="btn btn-primary" type="submit"{% if not has_active_locations %} disabled{% endif %}>Registrar</button><a class="btn btn-outline-secondary" href="{% url 'incidents:list' %}">Cancelar</a></div></form>
+</div></div></div></div>
+<script>
+  (() => {
+    const mode = document.getElementById("id_modalidad_reportante");
+    const thirdPartyFields = ["id_tipo_reportante", "id_reportante_nombre", "id_canal_origen"];
+    const refresh = () => {
+      const show = mode && mode.value === "TERCERO";
+      thirdPartyFields.forEach((id) => {
+        const field = document.getElementById(id);
+        const container = field && field.closest(".mb-3");
+        if (container) container.hidden = !show;
+      });
+    };
+    if (mode) mode.addEventListener("change", refresh);
+    refresh();
+  })();
+</script>
+{% endblock %}

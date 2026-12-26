@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Categorías | Gestión de Incidencias{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><p class="text-primary fw-semibold mb-1">Catálogos</p><h1 class="h2 mb-0">Categorías</h1></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'catalogs:ubicacion-list' %}">Ubicaciones</a><a class="btn btn-primary" href="{% url 'catalogs:categoria-create' %}">Crear categoría</a></div>
+</div>
+<div class="table-responsive bg-white border rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0"><caption class="visually-hidden">Categorías de incidencias</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead><tbody>
+  {% for item in categorias %}<tr><td>{{ item.nombre }}</td><td>{{ item.descripcion|default:"—" }}</td><td>{% if item.activa %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'catalogs:categoria-update' item.pk %}">Editar</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center py-4">No hay categorías.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

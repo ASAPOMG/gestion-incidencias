@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Auditoría | Gestión de Incidencias{% endblock %}
+{% block content %}
+<p class="text-primary fw-semibold mb-1">Seguridad y trazabilidad</p>
+<h1 class="h2 mb-3">Eventos de auditoría</h1>
+<div class="table-responsive bg-white border rounded shadow-sm">
+  <table class="table table-striped align-middle mb-0">
+    <caption class="visually-hidden">Eventos técnicos y de seguridad</caption>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Acción</th><th scope="col">Actor</th><th scope="col">Objeto</th><th scope="col">Resumen</th></tr></thead>
+    <tbody>
+      {% for event in events %}<tr><td>{{ event.created_at|date:"d/m/Y H:i:s" }}</td><td>{{ event.get_action_display }}</td><td>{{ event.actor|default:"Sistema" }}</td><td>{{ event.target_type }} {{ event.target_id }}</td><td>{{ event.summary }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-center py-4">No hay eventos registrados.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+body { min-height: 100vh; }
+.skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 1100; padding: .75rem 1rem; background: #fff; color: #052c65; border: 2px solid #052c65; border-radius: .375rem; }
+:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+.navbar form { margin: 0; }
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="file"], textarea, select {
+  display: block;
+  width: 100%;
+  padding: .375rem .75rem;
+  border: 1px solid #ced4da;
+  border-radius: .375rem;
+  background-color: #fff;
+}
+textarea { min-height: 7rem; }
+.incident-photo { max-height: 32rem; object-fit: contain; background: #f8f9fa; }
+select[multiple] { min-height: 8rem; }
+.errorlist { color: #b02a37; margin-top: .25rem; }
+.incident-timeline .list-group-item { padding: 1rem 1rem 1rem 1.25rem; }
+.followup-timeline > li:last-child { margin-bottom: 0; }
+.followup-timeline .incident-photo { width: 100%; max-height: 18rem; }
+.action-summary { padding: .75rem; border-radius: .375rem; background: #f8f9fa; }
+.dashboard-cards .card { min-height: 10rem; }
+.chart-container { position: relative; min-height: 20rem; }
+.chart-container-wide { min-height: 24rem; }
+@media (max-width: 575.98px) {
+  .action-grid .btn { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
+  .dashboard-cards .display-6 { font-size: 2rem; }
+  .chart-container, .chart-container-wide { min-height: 18rem; }
+}
+
+/* Identidad visual de la mesa de ayuda */
+:root {
+  --bs-body-color: #182b40;
+  --bs-tertiary-bg-rgb: 245, 248, 251;
+  --bs-primary-rgb: 0, 111, 106;
+  --bs-link-color-rgb: 0, 101, 96;
+  --bs-link-hover-color-rgb: 0, 70, 66;
+  --bs-border-color: #dce4ed;
+  --bs-secondary-color: #52677c;
+}
+body { font-family: system-ui, sans-serif; }
+.navbar.bg-primary { background: #112941 !important; padding-block: .85rem; }
+.navbar-brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 700; letter-spacing: -.03em; }
+.navbar-dark { --bs-navbar-color: #deebf5; }
+.navbar-text { max-width: 13rem; overflow-wrap: anywhere; font-weight: 600; }
+main.container { padding-block: 2rem !important; }
+h1, h2, .h2, .h4 { font-weight: 650; letter-spacing: -.025em; }
+p.text-primary.fw-semibold { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+.btn { font-weight: 600; padding: .52rem .9rem; border-radius: .5rem; }
+.btn-primary, .btn-outline-primary {
+  --bs-btn-hover-bg: #005d58; --bs-btn-hover-border-color: #005d58;
+  --bs-btn-active-bg: #005d58; --bs-btn-active-border-color: #005d58;
+  --bs-btn-border-color: #00736c; --bs-btn-disabled-bg: #00736c;
+  --bs-btn-disabled-border-color: #00736c;
+}
+.btn-primary { --bs-btn-bg: #00736c; }
+.btn-outline-primary { --bs-btn-color: #00635d; }
+.card { --bs-card-border-color: #dce4ed; --bs-card-border-radius: .85rem; --bs-card-spacer-x: 1.3rem; --bs-card-spacer-y: 1.25rem; }
+.shadow-sm { box-shadow: 0 3px 9px #20385208 !important; }
+.alert-info { color: #145653; background: #e6f5f3; border-color: #bde5df; }
+.dashboard-cards .card { min-height: 8.5rem; border-top: 3px solid var(--accent, #73899d); }
+.dashboard-cards > :nth-child(2) { --accent: #00877c; }
+.dashboard-cards > :nth-child(3) { --accent: #d8841c; }
+.dashboard-cards > :nth-child(4) { --accent: #6252ad; }
+.dashboard-cards > :nth-child(5) { --accent: #2864bc; }
+.dashboard-cards > :nth-child(6) { --accent: #098779; }
+.dashboard-cards > :nth-child(8) { --accent: #bd4566; }
+.dashboard-cards .display-6 { font-size: 2.15rem; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.dashboard-cards .card-body { padding: 1rem 1.2rem; }
+.table > :not(caption) > * > * { padding: .75rem; }
+.table th { background-color: #f7f9fc; font-size: .9rem; }
+@media (max-width: 767px) {
+  main.container { padding-block: 1.2rem !important; }
+  main > .d-flex { flex-wrap: wrap; gap: .8rem; }
+  .dashboard-cards .card-body { padding: .8rem; }
+  .dashboard-cards .display-6 { font-size: 1.85rem; }
+  h1, dd, .btn { overflow-wrap: anywhere; }
+}

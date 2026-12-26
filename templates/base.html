@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="es-mx">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Gestión de Incidencias{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_styles %}{% endblock %}
+</head>
+<body class="bg-body-tertiary">
+  <a class="visually-hidden-focusable skip-link" href="#main-content">Saltar al contenido principal</a>
+  <nav class="navbar navbar-expand-lg bg-primary navbar-dark shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'core:home' %}" aria-label="Inicio de Gestión de Incidencias">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="#56e2c5"/>
+          <path d="m7 16 5 5L24 9m-6 13h6" fill="none" stroke="#112941" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg> Mesa de ayuda
+      </a>
+      {% if user.is_authenticated %}
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Abrir navegación"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="mainNavigation">
+          <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            {% if perms.incidents.view_incidencia %}<a class="nav-link" href="{% url 'incidents:list' %}">Incidencias</a>{% endif %}
+            {% if perms.incidents.view_all_incidencias %}<a class="nav-link" href="{% url 'incidents:dashboard' %}">Panel</a>{% endif %}
+            {% if perms.incidents.add_incidencia %}<a class="nav-link" href="{% url 'incidents:create' %}">Registrar</a>{% endif %}
+            {% if perms.catalogs.manage_categoria or perms.catalogs.manage_ubicacion %}<a class="nav-link" href="{% url 'catalogs:categoria-list' %}">Catálogos</a>{% endif %}
+            {% if perms.accounts.view_usuario %}<a class="nav-link" href="{% url 'accounts:list' %}">Cuentas</a>{% endif %}
+            {% if perms.audit.view_auditevent %}<a class="nav-link" href="{% url 'audit:list' %}">Auditoría</a>{% endif %}
+            <span class="navbar-text text-white">{{ user }}</span>
+            <form class="py-2 py-lg-0" method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </nav>
+  <main class="container py-4" id="main-content" tabindex="-1">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

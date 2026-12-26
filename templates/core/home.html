@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Gestión de Incidencias{% endblock %}
+{% block content %}
+<section class="card p-4 p-md-5">
+  <p class="text-primary fw-semibold mb-2">Panel de trabajo</p>
+  <h1 class="display-6 fw-semibold">Gestión de incidencias</h1>
+  <p class="text-body-secondary mb-4">
+    {{ user }} · {% if user.is_superuser %}Superusuario{% else %}
+    {% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}Sin rol asignado{% endfor %}
+    {% endif %}
+  </p>
+  {% if needs_location %}
+  <div class="alert alert-info mb-4">
+    <h2 class="h5">Configura tu primera ubicación</h2>
+    <p>Antes de registrar una incidencia, indica dónde puede ocurrir. Puedes crear una sede y después añadir salas o áreas dentro de ella.</p>
+    <a class="btn btn-primary" href="{% url 'catalogs:ubicacion-create' %}">Crear ubicación</a>
+  </div>
+  {% endif %}
+  <div class="d-flex flex-wrap gap-2">
+    {% if perms.incidents.add_incidencia and not needs_location %}<a class="btn btn-primary" href="{% url 'incidents:create' %}">Registrar incidencia</a>{% endif %}
+    {% if perms.incidents.view_incidencia %}<a class="btn btn-outline-primary" href="{% url 'incidents:list' %}">Consultar incidencias</a>{% endif %}
+    {% if perms.incidents.view_all_incidencias %}<a class="btn btn-outline-primary" href="{% url 'incidents:dashboard' %}">Ver indicadores</a>{% endif %}
+    {% if perms.accounts.add_usuario %}<a class="btn btn-outline-primary" href="{% url 'accounts:create' %}">Crear cuenta</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

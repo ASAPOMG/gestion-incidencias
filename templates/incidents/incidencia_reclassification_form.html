@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Revisar clasificación | {{ incidencia.folio }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-8">
+    <nav aria-label="Ruta de navegación" class="mb-3">
+      <a href="{% url 'incidents:detail' incidencia.folio %}">Incidencia {{ incidencia.folio }}</a>
+      <span aria-hidden="true"> / </span>Revisar clasificación
+    </nav>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <p class="text-primary fw-semibold mb-1">{{ incidencia.folio }}</p>
+        <h1 class="h3">Revisar clasificación</h1>
+        <p class="text-body-secondary">Confirme los valores actuales o modifíquelos. La revisión no altera el estado, el Responsable ni los hitos del ciclo.</p>
+        <dl class="row action-summary">
+          <dt class="col-sm-4">Estado actual</dt><dd class="col-sm-8">{{ incidencia.get_estado_display }}</dd>
+          <dt class="col-sm-4">Categoría actual</dt><dd class="col-sm-8">{{ incidencia.categoria }}</dd>
+          <dt class="col-sm-4">Ubicación actual</dt><dd class="col-sm-8">{{ incidencia.ubicacion.ruta }}</dd>
+          <dt class="col-sm-4">Prioridad actual</dt><dd class="col-sm-8">{{ incidencia.get_prioridad_display }}</dd>
+        </dl>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Guardar revisión</button>
+            <a class="btn btn-outline-secondary" href="{% url 'incidents:detail' incidencia.folio %}">Cancelar operación</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

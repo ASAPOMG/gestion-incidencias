@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ action_title }} | {{ incidencia.folio }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8 col-xl-7">
+    <nav aria-label="Ruta de navegación" class="mb-3">
+      <a href="{% url 'incidents:detail' incidencia.folio %}">Incidencia {{ incidencia.folio }}</a>
+      <span aria-hidden="true"> / </span>{{ action_title }}
+    </nav>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <p class="text-primary fw-semibold mb-1">{{ incidencia.folio }}</p>
+        <h1 class="h3">{{ action_title }}</h1>
+        <p class="text-body-secondary">{{ action_description }}</p>
+        <dl class="row action-summary">
+          <dt class="col-sm-4">Estado actual</dt>
+          <dd class="col-sm-8">{{ incidencia.get_estado_display }}</dd>
+          <dt class="col-sm-4">Responsable actual</dt>
+          <dd class="col-sm-8">{{ incidencia.responsable|default:"Sin asignar" }}</dd>
+        </dl>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+          {% endif %}
+          {% for field in form.visible_fields %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+            <a class="btn btn-outline-secondary" href="{% url 'incidents:detail' incidencia.folio %}">Cancelar operación</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

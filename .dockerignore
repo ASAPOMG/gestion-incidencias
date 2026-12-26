@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!manage.py
+!apps/
+!config/
+!static/
+!templates/
+!docker/
+**/__pycache__
+**/*.pyc
+**/.env*
